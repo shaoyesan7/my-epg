@@ -90,8 +90,10 @@ def fetch_json(url, timeout=20):
     return json.loads(fetch_bytes(url, timeout).decode("utf-8"))
 
 
-def fetch_qw_json(url, key=None):
-    """QWeather answers gzip-compressed JSON with a string status code."""
+def fetch_qw_json(url, key=None, check_code=True):
+    """QWeather answers gzip-compressed JSON with a string status code.
+    The Air Quality v1 API uses a different envelope (no "code" field) —
+    pass check_code=False for it."""
     headers = {**UA, "Accept-Encoding": "gzip"}
     if key:
         headers["X-QW-Api-Key"] = key
@@ -101,7 +103,7 @@ def fetch_qw_json(url, key=None):
         if resp.headers.get("Content-Encoding") == "gzip":
             raw = gzip.decompress(raw)
     data = json.loads(raw.decode("utf-8"))
-    if str(data.get("code")) != "200":
+    if check_code and str(data.get("code")) != "200":
         raise RuntimeError(f"qweather code={data.get('code')} url={url.split('?')[0]}")
     return data
 
@@ -220,7 +222,8 @@ def qw_warning_titles(host, key, loc_id):
 
 def qw_air_line(host, key):
     d = fetch_qw_json(
-        f"https://{host}/airquality/v1/current/{LAT}/{LON}?key={key}", key=key)
+        f"https://{host}/airquality/v1/current/{LAT}/{LON}?key={key}",
+        key=key, check_code=False)
     idx = None
     for it in d.get("indexes", []):
         if it.get("code") == "cn-mee":

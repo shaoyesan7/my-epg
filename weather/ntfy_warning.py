@@ -59,11 +59,15 @@ def main():
     if not host or not key:
         print("qweather not configured; nothing to watch")
         return
-    geo = fetch_qw_json(
-        f"https://{host}/geo/v2/city/lookup?location=%E4%B8%B9%E4%B8%9C"
-        f"&adm=%E8%BE%BD%E5%AE%81&key={key}")
-    loc_id = geo["location"][0]["id"]
-    data = fetch_qw_json(f"https://{host}/v7/warning/now?location={loc_id}&key={key}")
+    try:
+        geo = fetch_qw_json(
+            f"https://{host}/geo/v2/city/lookup?location=%E4%B8%B9%E4%B8%9C"
+            f"&adm=%E8%BE%BD%E5%AE%81&key={key}")
+        loc_id = geo["location"][0]["id"]
+        data = fetch_qw_json(f"https://{host}/v7/warning/now?location={loc_id}&key={key}")
+    except Exception as exc:  # noqa: BLE001 - a refused API must not fail the run
+        print(f"warning check failed: {exc}")
+        return
     warnings = [w for w in data.get("warning", []) if w.get("title")]
     active_key = "|".join(sorted(
         (w.get("id") or w.get("title", "")) for w in warnings))
