@@ -1,0 +1,21 @@
+name: Evening ntfy Push
+
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and send the evening report
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          QWEATHER_HOST: ${{ secrets.QWEATHER_HOST }}
+          QWEATHER_KEY: ${{ secrets.QWEATHER_KEY }}
+        run: python weather/ntfy_evening.py
