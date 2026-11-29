@@ -35,13 +35,50 @@ def fetch_qw_json(url):
             if resp.headers.get("Content-Encoding") == "gzip":
                 raw = gzip.decompress(raw)
     except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", "replace")[:300]
+        raw = e.read()
+        if raw[:2] == b"\x1f\x8b":
+            raw = gzip.decompress(raw)
+        body = raw.decode("utf-8", "replace")[:300]
         raise RuntimeError(
             f"HTTP {e.code} url={url.split('?')[0]} body={body}") from e
     data = json.loads(raw.decode("utf-8"))
     if str(data.get("code")) != "200":
         raise RuntimeError(f"qweather code={data.get('code')}")
     return data
+
+
+def debug_sweep(host, key, loc_id):
+    """When warning/now refuses the primary request shape, try the other
+    plausible shapes once and log each outcome — turns one run into a
+    discriminating test instead of a guessing loop."""
+    import urllib.error
+    shapes = [
+        ("header-auth", f"https://{host}/v7/warning/now?location={loc_id}",
+         {"X-QW-Api-Key": key}),
+        ("coordinates", f"https://{host}/v7/warning/now?location=124.3834,40.1296&key={key}",
+         {}),
+        ("with-lang", f"https://{host}/v7/warning/now?location={loc_id}&key={key}&lang=zh",
+         {}),
+    ]
+    for name, url, extra in shapes:
+        try:
+            req = urllib.request.Request(
+                url, headers={**UA, "Accept-Encoding": "gzip", **extra})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                raw = resp.read()
+                if resp.headers.get("Content-Encoding") == "gzip":
+                    raw = gzip.decompress(raw)
+            data = json.loads(raw.decode("utf-8"))
+            print(f"debug [{name}]: OK code={data.get('code')} "
+                  f"warnings={len(data.get('warning', []))}")
+        except urllib.error.HTTPError as e:
+            raw = e.read()
+            if raw[:2] == b"\x1f\x8b":
+                raw = gzip.decompress(raw)
+            print(f"debug [{name}]: HTTP {e.code} "
+                  f"body={raw.decode('utf-8', 'replace')[:200]}")
+        except Exception as exc:  # noqa: BLE001
+            print(f"debug [{name}]: {exc}")
 
 
 def read_state():
@@ -72,6 +109,10 @@ def main():
         data = fetch_qw_json(f"https://{host}/v7/warning/now?location={loc_id}&key={key}")
     except Exception as exc:  # noqa: BLE001 - a refused API must not fail the run
         print(f"warning check failed: {exc}")
+        try:
+            debug_sweep(host, key, loc_id)
+        except Exception as exc2:  # noqa: BLE001
+            print(f"debug sweep failed: {exc2}")
         return
     warnings = [w for w in data.get("warning", []) if w.get("title")]
     active_key = "|".join(sorted(

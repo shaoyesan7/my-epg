@@ -104,7 +104,10 @@ def fetch_qw_json(url, key=None, check_code=True):
             if resp.headers.get("Content-Encoding") == "gzip":
                 raw = gzip.decompress(raw)
     except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", "replace")[:300]
+        raw = e.read()
+        if raw[:2] == b"\x1f\x8b":
+            raw = gzip.decompress(raw)
+        body = raw.decode("utf-8", "replace")[:300]
         raise RuntimeError(
             f"HTTP {e.code} url={url.split('?')[0]} body={body}") from e
     data = json.loads(raw.decode("utf-8"))
