@@ -18,7 +18,7 @@ LAT, LON = 40.1296, 124.3834  # Dandong
 UA = {"User-Agent": "ntfy-midday/1.0"}
 
 
-def fetch_qw_json(url, key=None):
+def fetch_qw_json(url, key=None, check_code=True):
     headers = {**UA, "Accept-Encoding": "gzip"}
     if key:
         headers["X-QW-Api-Key"] = key
@@ -28,7 +28,7 @@ def fetch_qw_json(url, key=None):
         if resp.headers.get("Content-Encoding") == "gzip":
             raw = gzip.decompress(raw)
     data = json.loads(raw.decode("utf-8"))
-    if str(data.get("code")) != "200":
+    if check_code and str(data.get("code")) != "200":
         raise RuntimeError(f"qweather code={data.get('code')} url={url.split('?')[0]}")
     return data
 
@@ -93,10 +93,14 @@ def qw_lines(host, key):
     if segs:
         lines.append(f"⏱ {segs}")
     try:
-        w = fetch_qw_json(f"https://{host}/v7/warning/now?location={loc_id}&key={key}")
-        for it in w.get("warning", []):
-            if it.get("title"):
-                lines.append(f"⚠️ 预警：{it['title']}")
+        w = fetch_qw_json(
+            f"https://{host}/weatheralert/v1/current/{LAT:.2f}/{LON:.2f}"
+            f"?localTime=true&lang=zh&key={key}", key=key, check_code=False)
+        for a in w.get("alerts", []):
+            if (a.get("messageType") or {}).get("code") == "cancel":
+                continue
+            if a.get("headline"):
+                lines.append(f"⚠️ 预警：{a['headline']}")
     except Exception as exc:  # noqa: BLE001 - optional block
         print(f"warning failed: {exc}", file=sys.stderr)
     return lines

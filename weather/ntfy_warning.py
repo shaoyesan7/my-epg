@@ -8,6 +8,9 @@ weather/warning_state.txt inside the repo checkout; the workflow commits
 it back when it changes. When all warnings clear, the state resets
 silently (no "all clear" push).
 
+Uses the current Warning API (/weatheralert/v1/current/{lat}/{lon}) —
+the old /v7/warning/now endpoint is deprecated and refuses new projects.
+
 Env: NTFY_TOPIC (dry-run print when unset), QWEATHER_HOST / QWEATHER_KEY
      (both required — without them there is nothing to watch; exit 0).
 Stdlib only.
@@ -15,20 +18,24 @@ Stdlib only.
 import gzip
 import json
 import os
-import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
 TZ = timezone(timedelta(hours=8))
+LAT, LON = 40.1296, 124.3834  # Dandong
 STATE_FILE = os.environ.get(
     "WARNING_STATE", os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                   "warning_state.txt"))
 UA = {"User-Agent": "ntfy-warning/1.0"}
 
 
-def fetch_qw_json(url):
-    req = urllib.request.Request(
-        url, headers={**UA, "Accept-Encoding": "gzip"})
+def fetch_qw_json(url, key=None):
+    """v1-envelope fetch: no "code" field; HTTP status carries errors."""
+    headers = {**UA, "Accept-Encoding": "gzip"}
+    if key:
+        headers["X-QW-Api-Key"] = key
+    req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
             raw = resp.read()
@@ -41,44 +48,7 @@ def fetch_qw_json(url):
         body = raw.decode("utf-8", "replace")[:300]
         raise RuntimeError(
             f"HTTP {e.code} url={url.split('?')[0]} body={body}") from e
-    data = json.loads(raw.decode("utf-8"))
-    if str(data.get("code")) != "200":
-        raise RuntimeError(f"qweather code={data.get('code')}")
-    return data
-
-
-def debug_sweep(host, key, loc_id):
-    """When warning/now refuses the primary request shape, try the other
-    plausible shapes once and log each outcome — turns one run into a
-    discriminating test instead of a guessing loop."""
-    import urllib.error
-    shapes = [
-        ("header-auth", f"https://{host}/v7/warning/now?location={loc_id}",
-         {"X-QW-Api-Key": key}),
-        ("coordinates", f"https://{host}/v7/warning/now?location=124.3834,40.1296&key={key}",
-         {}),
-        ("with-lang", f"https://{host}/v7/warning/now?location={loc_id}&key={key}&lang=zh",
-         {}),
-    ]
-    for name, url, extra in shapes:
-        try:
-            req = urllib.request.Request(
-                url, headers={**UA, "Accept-Encoding": "gzip", **extra})
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                raw = resp.read()
-                if resp.headers.get("Content-Encoding") == "gzip":
-                    raw = gzip.decompress(raw)
-            data = json.loads(raw.decode("utf-8"))
-            print(f"debug [{name}]: OK code={data.get('code')} "
-                  f"warnings={len(data.get('warning', []))}")
-        except urllib.error.HTTPError as e:
-            raw = e.read()
-            if raw[:2] == b"\x1f\x8b":
-                raw = gzip.decompress(raw)
-            print(f"debug [{name}]: HTTP {e.code} "
-                  f"body={raw.decode('utf-8', 'replace')[:200]}")
-        except Exception as exc:  # noqa: BLE001
-            print(f"debug [{name}]: {exc}")
+    return json.loads(raw.decode("utf-8"))
 
 
 def read_state():
@@ -102,21 +72,17 @@ def main():
         print("qweather not configured; nothing to watch")
         return
     try:
-        geo = fetch_qw_json(
-            f"https://{host}/geo/v2/city/lookup?location=%E4%B8%B9%E4%B8%9C"
-            f"&adm=%E8%BE%BD%E5%AE%81&key={key}")
-        loc_id = geo["location"][0]["id"]
-        data = fetch_qw_json(f"https://{host}/v7/warning/now?location={loc_id}&key={key}")
+        data = fetch_qw_json(
+            f"https://{host}/weatheralert/v1/current/{LAT:.2f}/{LON:.2f}"
+            f"?localTime=true&lang=zh&key={key}", key=key)
     except Exception as exc:  # noqa: BLE001 - a refused API must not fail the run
         print(f"warning check failed: {exc}")
-        try:
-            debug_sweep(host, key, loc_id)
-        except Exception as exc2:  # noqa: BLE001
-            print(f"debug sweep failed: {exc2}")
         return
-    warnings = [w for w in data.get("warning", []) if w.get("title")]
+    warnings = [a for a in data.get("alerts", [])
+                if a.get("headline")
+                and (a.get("messageType") or {}).get("code") != "cancel"]
     active_key = "|".join(sorted(
-        (w.get("id") or w.get("title", "")) for w in warnings))
+        (a.get("id") or a["headline"]) for a in warnings))
     prev = read_state()
 
     if not warnings:
@@ -132,12 +98,13 @@ def main():
 
     now = datetime.now(TZ)
     lines = [f"{now:%Y/%m/%d %H:%M}"]
-    for w in warnings:
-        lines.append(f"⚠️ {w['title']}")
-        meta = " · ".join(x for x in [w.get("sender", ""), w.get("pubTime", "")] if x)
+    for a in warnings:
+        lines.append(f"⚠️ {a['headline']}")
+        meta = " · ".join(x for x in [a.get("senderName", ""),
+                                      a.get("issuedTime", "")] if x)
         if meta:
             lines.append(meta)
-        text = (w.get("text") or "").strip()
+        text = (a.get("description") or "").strip()
         if text:
             lines.append(text[:280])
         lines.append("")

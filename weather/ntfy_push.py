@@ -223,9 +223,20 @@ def qw_loc_id(host, key):
     return geo["location"][0]["id"]
 
 
-def qw_warning_titles(host, key, loc_id):
-    d = fetch_qw_json(f"https://{host}/v7/warning/now?location={loc_id}&key={key}")
-    return [w.get("title", "").strip() for w in d.get("warning", []) if w.get("title")]
+def qw_warning_titles(host, key):
+    # The v7 warning endpoint is deprecated (403 for new projects); the
+    # current API is /weatheralert/v1/current/{lat}/{lon}, v1 envelope.
+    d = fetch_qw_json(
+        f"https://{host}/weatheralert/v1/current/{LAT:.2f}/{LON:.2f}"
+        f"?localTime=true&lang=zh&key={key}", key=key, check_code=False)
+    titles = []
+    for a in d.get("alerts", []):
+        if (a.get("messageType") or {}).get("code") == "cancel":
+            continue
+        title = (a.get("headline") or "").strip()
+        if title:
+            titles.append(title)
+    return titles
 
 
 def qw_air_line(host, key):
@@ -338,7 +349,7 @@ def qw_weather_lines(host, key):
         f"🌡 现在 {now_d['temp']}°C（体感 {now_d['feelsLike']}°C）｜💧 湿度 {now_d['humidity']}%",
         f"🌬 {wind} {now_d['windSpeed']}km/h｜☂️ 降雨概率最高 {day_pop(d0['fxDate'])}%",
     ]
-    warnings = qw_try("warning", lambda: qw_warning_titles(host, key, loc_id)) or []
+    warnings = qw_try("warning", lambda: qw_warning_titles(host, key)) or []
     lines += [f"⚠️ 预警：{t}" for t in warnings]
     lines += [
         seg_line,
