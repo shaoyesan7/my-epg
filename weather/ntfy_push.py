@@ -7,8 +7,9 @@ not. The QWeather edition uses all 8 enabled APIs: forecast (now/7d/72h),
 warning, air quality, life indices, historical (yesterday comparison) and
 the moon phase carried in the daily forecast; GeoAPI resolves the city id.
 Every extra block fails soft — a bad block drops out, the push still ships.
-Briefing: 中新网 / IT之家 / 量子位 RSS, top 3 each. A daily motivational
-quote (hitokoto 诗词/哲学, built-in fallback) sits between weather and news.
+Briefing: 中新网 / IT之家 / 量子位 RSS, top 3 each. A motivational line
+from a built-in rotating pool sits between weather and news — the user
+asked for encouragement to start the day with, not famous quotes.
 
 Env: NTFY_TOPIC (required to actually send; without it, dry-run print only),
      QWEATHER_HOST / QWEATHER_KEY (optional).
@@ -29,16 +30,46 @@ FEEDS = [
     ("💻 科技 · IT之家", "https://www.ithome.com/rss/"),
     ("🤖 AI · 量子位", "https://www.qbitai.com/feed"),
 ]
-# 每日一言 fallback: used only when the hitokoto API is unreachable, so the
-# quote slot never goes blank and never blocks the push.
-QUOTE_FALLBACK = [
+# 每日打气话: a built-in pool of short motivational lines, rotated by
+# day-of-year so a full month passes without a repeat. The user asked for
+# encouragement to start the day with — not famous quotes, just fuel.
+QUOTE_POOL = [
+    "今天也要加油，干就完了。",
+    "别想太多，先干起来再说。",
+    "一天之计在于晨，开局就是精气神。",
+    "你熬过的夜，都会变成脚下的路。",
+    "慢慢来，比较快。",
+    "把今天过好，比什么都强。",
+    "出发，永远是最有意义的事。",
+    "自律者自由，今天也一样。",
+    "没有白走的路，每一步都算数。",
+    "干劲这东西，越用越多。",
+    "今天多干一点，明天少求一点。",
+    "别等状态好了再干，干起来状态就好了。",
     "路虽远，行则将至；事虽难，做则必成。",
+    "日拱一卒，功不唐捐。",
+    "你只管努力，剩下的交给时间。",
+    "热乎劲儿别凉，今天接着干。",
+    "小步快跑，天天向上。",
+    "精神头儿提起来，啥事都能办。",
+    "与其抱怨，不如开干。",
+    "今天的汗，不会白流。",
+    "相信自己，你比想象中能干。",
+    "把手头的事干漂亮，就是本事。",
+    "天再冷，也挡不住一颗热乎的心。",
+    "一鼓作气，把今天拿下。",
+    "好日子是干出来的，不是等出来的。",
+    "别怕慢，就怕站。",
+    "今天的你，要比昨天更硬气。",
+    "精气神足了，运气就来了。",
+    "想都是问题，做才是答案。",
+    "保持热爱，奔赴日常。",
+    "目标再远，一步一步也能走到。",
+    "今天流的汗，是明天的底气。",
+    "别小看每一天，攒起来就是一年。",
     "星光不问赶路人，时光不负有心人。",
-    "日拱一卒无有尽，功不唐捐终入海。",
-    "莫道桑榆晚，为霞尚满天。",
-    "心之所向，素履以往。",
-    "不积跬步，无以至千里。",
-    "山高路远，但见风光；日久天长，终有回甘。",
+    "心有猛虎，细嗅蔷薇；手上有活，心里有光。",
+    "雄关漫道真如铁，而今迈步从头越。",
 ]
 UA = {"User-Agent": "ntfy-daily/1.0"}
 
@@ -350,24 +381,9 @@ def rss_titles(url, limit=3):
 
 
 def fetch_quote():
-    """Daily motivational line from the hitokoto API (诗词/哲学 only —
-    the wider categories kept surfacing fandom lines, off-brief here).
-    Single short attempt; any failure falls back to the built-in rotation."""
-    try:
-        req = urllib.request.Request(
-            "https://v1.hitokoto.cn/?c=i&c=k&encode=json", headers=UA)
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        text = (data.get("hitokoto") or "").strip()
-        if text:
-            who = (data.get("from_who") or data.get("from") or "").strip()
-            if who and len(who) <= 12:
-                text = f"{text} ——{who}"
-            return text
-    except Exception as exc:  # noqa: BLE001 - quote must never block the push
-        print(f"quote fetch failed: {exc}", file=sys.stderr)
+    """The day's motivational line, rotated by day-of-year."""
     day = datetime.now(TZ).timetuple().tm_yday
-    return QUOTE_FALLBACK[day % len(QUOTE_FALLBACK)]
+    return QUOTE_POOL[day % len(QUOTE_POOL)]
 
 
 def build_message():

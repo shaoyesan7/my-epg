@@ -85,7 +85,7 @@ def qw_lines(host, key):
     try:
         m = fetch_qw_json(f"https://{host}/v7/minutely/5m?location={LON},{LAT}&key={key}")
         if m.get("summary"):
-            lines.append(f"🌂 未来两小时：{m['summary']}")
+            lines.append(f"🌂 {m['summary']}")
     except Exception as exc:  # noqa: BLE001 - optional block
         print(f"minutely failed: {exc}", file=sys.stderr)
     segs = " · ".join(x for x in [f"下午 {seg(17)}", f"晚上 {seg(22)}"]
