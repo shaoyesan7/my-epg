@@ -3,9 +3,12 @@
 
 Weather provider: QWeather (和风天气) when QWEATHER_HOST / QWEATHER_KEY are
 set, with Open-Meteo as automatic fallback; Open-Meteo alone when they are
-not. Briefing: 中新网 / IT之家 / 量子位 RSS, top 3 each. A daily motivational
+not. The QWeather edition uses all 8 enabled APIs: forecast (now/7d/72h),
+warning, air quality, life indices, historical (yesterday comparison) and
+the moon phase carried in the daily forecast; GeoAPI resolves the city id.
+Every extra block fails soft — a bad block drops out, the push still ships.
+Briefing: 中新网 / IT之家 / 量子位 RSS, top 3 each. A daily motivational
 quote (hitokoto 诗词/哲学, built-in fallback) sits between weather and news.
-Layout mirrors the user's reference template exactly.
 
 Env: NTFY_TOPIC (required to actually send; without it, dry-run print only),
      QWEATHER_HOST / QWEATHER_KEY (optional).
@@ -56,18 +59,29 @@ def fetch_json(url, timeout=20):
     return json.loads(fetch_bytes(url, timeout).decode("utf-8"))
 
 
-def fetch_qw_json(url):
+def fetch_qw_json(url, key=None):
     """QWeather answers gzip-compressed JSON with a string status code."""
-    req = urllib.request.Request(
-        url, headers={**UA, "Accept-Encoding": "gzip"})
+    headers = {**UA, "Accept-Encoding": "gzip"}
+    if key:
+        headers["X-QW-Api-Key"] = key
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=20) as resp:
         raw = resp.read()
         if resp.headers.get("Content-Encoding") == "gzip":
             raw = gzip.decompress(raw)
     data = json.loads(raw.decode("utf-8"))
     if str(data.get("code")) != "200":
-        raise RuntimeError(f"qweather code={data.get('code')} url={url}")
+        raise RuntimeError(f"qweather code={data.get('code')} url={url.split('?')[0]}")
     return data
+
+
+def qw_try(label, fn):
+    """Fail-soft wrapper for optional QWeather blocks."""
+    try:
+        return fn()
+    except Exception as exc:  # noqa: BLE001 - a bad block must not kill the push
+        print(f"qw extra [{label}] failed: {exc}", file=sys.stderr)
+        return None
 
 
 # ---------------------------------------------------------------- Open-Meteo
@@ -107,11 +121,10 @@ def om_weather_lines():
     cur, day = w["current"], w["daily"]
     hr_t, hr_c = w["hourly"]["time"], w["hourly"]["weather_code"]
     hr_temps = w["hourly"]["temperature_2m"]
+    hr_dt = [datetime.fromisoformat(t) for t in hr_t]
 
     def text_of(code):
         return WMO.get(code, ("多云", "⛅"))
-
-    hr_dt = [datetime.fromisoformat(t) for t in hr_t]
 
     def seg(hour):
         target = datetime(hr_dt[0].year, hr_dt[0].month, hr_dt[0].day, hour)
@@ -128,7 +141,7 @@ def om_weather_lines():
     today_text = text_of(day["weather_code"][0])[0]
     pops = [p for p in w["hourly"]["precipitation_probability"][:24] if p is not None]
     return [
-        f"🌈 丹东天气 · {now:%Y-%m-%d}",
+        f"🌈 丹东天气 · {now:%Y-%m-%d}（Open-Meteo）",
         f"{text_of(day['weather_code'][0])[1]} {today_text}，"
         f"{round(day['temperature_2m_min'][0])}~{round(day['temperature_2m_max'][0])}°C",
         f"🌡 现在 {round(cur['temperature_2m'])}°C（体感 {round(cur['apparent_temperature'])}°C）"
@@ -162,15 +175,81 @@ def qw_emoji(text):
     return "🌤"
 
 
-def qw_weather_lines(host, key):
+def qw_loc_id(host, key):
     geo = fetch_qw_json(
         f"https://{host}/geo/v2/city/lookup?location=%E4%B8%B9%E4%B8%9C"
         f"&adm=%E8%BE%BD%E5%AE%81&key={key}")
-    loc_id = geo["location"][0]["id"]
+    return geo["location"][0]["id"]
+
+
+def qw_warning_titles(host, key, loc_id):
+    d = fetch_qw_json(f"https://{host}/v7/warning/now?location={loc_id}&key={key}")
+    return [w.get("title", "").strip() for w in d.get("warning", []) if w.get("title")]
+
+
+def qw_air_line(host, key):
+    d = fetch_qw_json(
+        f"https://{host}/airquality/v1/current/{LAT}/{LON}?key={key}", key=key)
+    idx = None
+    for it in d.get("indexes", []):
+        if it.get("code") == "cn-mee":
+            idx = it
+            break
+    if idx is None and d.get("indexes"):
+        idx = d["indexes"][0]
+    if idx is None:
+        return None
+    line = f"🍃 空气：{idx.get('category', '')}（AQI {idx.get('aqi', '')}）"
+    for p in d.get("pollutants", []):
+        if p.get("code") == "pm2p5":
+            val = (p.get("concentration") or {}).get("value")
+            if val is not None:
+                line += f"｜PM2.5 {val}"
+            break
+    return line
+
+
+def qw_index_line(host, key, loc_id, today_str):
+    d = fetch_qw_json(
+        f"https://{host}/v7/indices/3d?location={loc_id}&type=0&key={key}")
+    want = {"3": "穿衣", "5": "紫外线", "9": "感冒"}
+    found = {}
+    for it in d.get("daily", []):
+        if it.get("date") == today_str and it.get("type") in want:
+            found[it["type"]] = it.get("category", "")
+    if not found:
+        return None
+    parts = [f"{want[t]}：{found[t]}" for t in ("3", "5", "9") if t in found]
+    return "🧥 " + "｜".join(parts)
+
+
+def qw_yesterday_line(host, key, loc_id, d0):
+    ydate = (datetime.now(TZ) - timedelta(days=1)).strftime("%Y%m%d")
+    d = fetch_qw_json(
+        f"https://{host}/v7/historical/weather?location={loc_id}&date={ydate}&key={key}")
+    yd = d.get("weatherDaily") or {}
+    if yd.get("tempMax") is None or yd.get("tempMin") is None:
+        return None
+
+    def phrase(diff, label):
+        if diff > 0:
+            return f"{label}高了 {diff}°C"
+        if diff < 0:
+            return f"{label}低了 {-diff}°C"
+        return f"{label}持平"
+
+    dmax = int(d0["tempMax"]) - int(yd["tempMax"])
+    dmin = int(d0["tempMin"]) - int(yd["tempMin"])
+    return f"🆚 比昨天：{phrase(dmax, '最高温')}，{phrase(dmin, '最低温')}"
+
+
+def qw_weather_lines(host, key):
+    loc_id = qw_loc_id(host, key)
     now_d = fetch_qw_json(f"https://{host}/v7/weather/now?location={loc_id}&key={key}")["now"]
     daily = fetch_qw_json(f"https://{host}/v7/weather/7d?location={loc_id}&key={key}")["daily"]
     hourly = fetch_qw_json(f"https://{host}/v7/weather/72h?location={loc_id}&key={key}")["hourly"]
     now = datetime.now(TZ)
+    d0 = daily[0]
 
     def day_pop(date_str):
         pops = []
@@ -201,7 +280,6 @@ def qw_weather_lines(host, key):
         return (f"➡️ {label} {qw_emoji(d['textDay'])} {day_text(d)}，"
                 f"{d['tempMin']}~{d['tempMax']}°C，☂️ {day_pop(d['fxDate'])}%")
 
-    d0 = daily[0]
     wind = now_d["windDir"]
     if not wind.endswith("风"):
         wind += "风"
@@ -211,16 +289,32 @@ def qw_weather_lines(host, key):
         f"晚上 {seg(d0['fxDate'], 22)}"] if not x.endswith(" "))
     seg_line = (f"⏱ {segs}" if segs else
                 f"⏱ 今日 {day_text(d0)}，{d0['tempMin']}~{d0['tempMax']}°C")
-    return [
-        f"🌈 丹东天气 · {now:%Y-%m-%d}",
+
+    lines = [
+        f"🌈 丹东天气 · {now:%Y-%m-%d}（和风）",
         f"{qw_emoji(d0['textDay'])} {day_text(d0)}，{d0['tempMin']}~{d0['tempMax']}°C",
         f"🌡 现在 {now_d['temp']}°C（体感 {now_d['feelsLike']}°C）｜💧 湿度 {now_d['humidity']}%",
         f"🌬 {wind} {now_d['windSpeed']}km/h｜☂️ 降雨概率最高 {day_pop(d0['fxDate'])}%",
+    ]
+    warnings = qw_try("warning", lambda: qw_warning_titles(host, key, loc_id)) or []
+    lines += [f"⚠️ 预警：{t}" for t in warnings]
+    lines += [
         seg_line,
         f"🌅 日出 {d0['sunrise']} · 🌇 日落 {d0['sunset']}",
         day_line("明日", daily[1]),
         day_line("后日", daily[2]),
     ]
+    for label, fn in [
+        ("yesterday", lambda: qw_yesterday_line(host, key, loc_id, d0)),
+        ("air", lambda: qw_air_line(host, key)),
+        ("indices", lambda: qw_index_line(host, key, loc_id, d0["fxDate"])),
+    ]:
+        extra = qw_try(label, fn)
+        if extra:
+            lines.append(extra)
+    if d0.get("moonPhase"):
+        lines.append(f"🌙 月相：{d0['moonPhase']}")
+    return lines
 
 
 def weather_lines():
