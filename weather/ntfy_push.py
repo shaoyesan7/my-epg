@@ -46,6 +46,17 @@ FEEDS = [
     ("💻 科技 · IT之家", "https://www.ithome.com/rss/"),
     ("🤖 AI · 量子位", "https://www.qbitai.com/feed"),
 ]
+# 每日一言 fallback: used only when the hitokoto API is unreachable, so the
+# quote slot never goes blank and never blocks the push.
+QUOTE_FALLBACK = [
+    "路虽远，行则将至；事虽难，做则必成。",
+    "星光不问赶路人，时光不负有心人。",
+    "日拱一卒无有尽，功不唐捐终入海。",
+    "莫道桑榆晚，为霞尚满天。",
+    "心之所向，素履以往。",
+    "不积跬步，无以至千里。",
+    "山高路远，但见风光；日久天长，终有回甘。",
+]
 
 
 def fetch_bytes(url, attempts=3):
@@ -83,6 +94,28 @@ def rss_titles(url, limit=3):
         if len(titles) >= limit:
             break
     return titles
+
+
+def fetch_quote():
+    """Daily motivational line from the hitokoto API (诗词/哲学 only —
+    the wider categories kept surfacing fandom lines, off-brief here).
+    Single short attempt; any failure falls back to the built-in rotation."""
+    try:
+        req = urllib.request.Request(
+            "https://v1.hitokoto.cn/?c=i&c=k&encode=json",
+            headers={"User-Agent": "ntfy-daily/1.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        text = (data.get("hitokoto") or "").strip()
+        if text:
+            who = (data.get("from_who") or data.get("from") or "").strip()
+            if who and len(who) <= 12:
+                text = f"{text} ——{who}"
+            return text
+    except Exception as exc:  # noqa: BLE001 - quote must never block the push
+        print(f"quote fetch failed: {exc}", file=sys.stderr)
+    day = datetime.now(TZ).timetuple().tm_yday
+    return QUOTE_FALLBACK[day % len(QUOTE_FALLBACK)]
 
 
 def wind_dir(deg):
@@ -148,6 +181,7 @@ def main():
         f"🌅 日出 {d0['sunrise'][11:16]} · 🌇 日落 {d0['sunset'][11:16]}",
         day_line("明日", 1),
         day_line("后日", 2),
+        f"💪 {fetch_quote()}",
     ]
 
     briefing = []
