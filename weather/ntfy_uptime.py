@@ -6,8 +6,13 @@ Checks five services with an HTTP GET (any response < 500 counts as up;
 a 4xx still proves the service is alive). Each service gets two attempts
 before it is called down, to ride out cold starts. State lives in
 weather/uptime_state.txt, committed back by the workflow; a push goes
-out ONLY when a service flips state. The very first run pushes one
-"watcher online" summary listing all five states, then goes quiet.
+out when a service flips state. The very first run pushes one
+"watcher online" summary listing all five states.
+
+Daily proof-of-life: on the first run at/after 08:00 Beijing time each
+day, a summary listing all five states is pushed even when nothing
+changed (the date is kept as __last_summary in the state file). If that
+daily summary ever fails to arrive, the watcher itself is the problem.
 
 Env: NTFY_TOPIC (dry-run print when unset). Stdlib only.
 
@@ -28,6 +33,7 @@ STATE_FILE = os.environ.get(
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                     "AppleWebKit/537.36 (KHTML, like Gecko) "
                     "Chrome/130.0 Safari/537.36"}
+SUMMARY_HOUR = 8  # daily proof-of-life summary on first run at/after 08:00
 
 SERVICES = [
     ("MoonTVPlus", "http://sg-sgp06.altare.global:25391"),
@@ -73,10 +79,23 @@ def read_state():
     return state
 
 
-def write_state(state):
+def read_last_summary():
+    try:
+        with open(STATE_FILE, encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("__last_summary="):
+                    return line.strip().partition("=")[2]
+    except OSError:
+        pass
+    return ""
+
+
+def write_state(state, last_summary=""):
     with open(STATE_FILE, "w", encoding="utf-8") as fh:
         for name, _ in SERVICES:
             fh.write(f"{name}={state[name]}\n")
+        if last_summary:
+            fh.write(f"__last_summary={last_summary}\n")
 
 
 def push(topic, title, body, tags):
@@ -95,39 +114,62 @@ def push(topic, title, body, tags):
         print("ntfy response:", resp.read().decode("utf-8")[:200])
 
 
+def summary_lines(now, current, header):
+    lines = [f"{now:%Y/%m/%d %H:%M} {header}"]
+    for name, _ in SERVICES:
+        mark = "🟢" if current[name] == "up" else "🔴"
+        lines.append(f"{mark} {name}")
+    return lines
+
+
 def main():
     topic = os.environ.get("NTFY_TOPIC", "").strip()
     now = datetime.now(TZ)
+    today = f"{now:%Y-%m-%d}"
     prev = read_state()
+    last_summary = read_last_summary()
     current = {}
     for name, url in SERVICES:
         current[name] = "up" if check(url) else "down"
         print(f"{name}: {current[name]}")
 
     if not prev:
-        lines = [f"{now:%Y/%m/%d %H:%M} 自建哨兵开始值班，每 10 分钟查一次："]
-        for name, _ in SERVICES:
-            mark = "🟢" if current[name] == "up" else "🔴"
-            lines.append(f"{mark} {name}")
+        lines = summary_lines(
+            now, current, "自建哨兵开始值班，每 10 分钟查一次：")
         push(topic, "自建哨兵上线", "\n".join(lines), "white_check_mark")
-        write_state(current)
+        # The online summary doubles as today's proof-of-life if it is
+        # already past the summary hour.
+        write_state(current, today if now.hour >= SUMMARY_HOUR
+                    else last_summary)
         print("first run: summary pushed, state saved")
         return
 
     flips = [(name, prev[name], current[name]) for name, _ in SERVICES
              if prev.get(name) and prev[name] != current[name]]
-    if not flips:
-        print("no state change")
-        return
-    lines = [f"{now:%Y/%m/%d %H:%M}"]
-    for name, was, is_now in flips:
-        if is_now == "down":
-            lines.append(f"🔴 {name} 掉线了")
-        else:
-            lines.append(f"🟢 {name} 恢复正常")
-    push(topic, "服务状态变化", "\n".join(lines), "satellite")
-    write_state(current)
-    print("state change pushed; state saved")
+    if flips:
+        lines = [f"{now:%Y/%m/%d %H:%M}"]
+        for name, was, is_now in flips:
+            if is_now == "down":
+                lines.append(f"🔴 {name} 掉线了")
+            else:
+                lines.append(f"🟢 {name} 恢复正常")
+        push(topic, "服务状态变化", "\n".join(lines), "satellite")
+
+    summary_due = now.hour >= SUMMARY_HOUR and last_summary != today
+    if summary_due:
+        all_up = all(v == "up" for v in current.values())
+        lines = summary_lines(now, current, "自建哨兵日报平安：")
+        lines.append("五家全好，哨兵在岗。" if all_up
+                     else "有服务异常，见上方红灯。")
+        push(topic, "哨兵日报平安", "\n".join(lines),
+             "white_check_mark" if all_up else "warning")
+        last_summary = today
+
+    if flips or summary_due:
+        write_state(current, last_summary)
+        print("state saved (flips/summary)")
+    else:
+        print("no state change, no summary due")
 
 
 if __name__ == "__main__":
