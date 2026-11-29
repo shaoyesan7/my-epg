@@ -98,10 +98,15 @@ def fetch_qw_json(url, key=None, check_code=True):
     if key:
         headers["X-QW-Api-Key"] = key
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        raw = resp.read()
-        if resp.headers.get("Content-Encoding") == "gzip":
-            raw = gzip.decompress(raw)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            raw = resp.read()
+            if resp.headers.get("Content-Encoding") == "gzip":
+                raw = gzip.decompress(raw)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "replace")[:300]
+        raise RuntimeError(
+            f"HTTP {e.code} url={url.split('?')[0]} body={body}") from e
     data = json.loads(raw.decode("utf-8"))
     if check_code and str(data.get("code")) != "200":
         raise RuntimeError(f"qweather code={data.get('code')} url={url.split('?')[0]}")
