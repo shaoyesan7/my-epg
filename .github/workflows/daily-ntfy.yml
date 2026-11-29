@@ -16,4 +16,6 @@ jobs:
       - name: Send weather + briefing to ntfy
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          QWEATHER_HOST: ${{ secrets.QWEATHER_HOST }}
+          QWEATHER_KEY: ${{ secrets.QWEATHER_KEY }}
         run: python weather/ntfy_push.py
