@@ -180,11 +180,17 @@ def qw_weather_lines(host, key):
         return max(pops) if pops else 0
 
     def seg(date_str, hour):
-        cand = [h for h in hourly if h["fxTime"][:10] == date_str]
-        if not cand:
+        # Nearest hourly entry to the target time; the 72h feed may hold no
+        # entries left for "today" late at night, so a >6h gap means no seg.
+        target = datetime.fromisoformat(f"{date_str}T{hour:02d}:00:00+08:00")
+        best, best_gap = None, None
+        for h in hourly:
+            gap = abs((datetime.fromisoformat(h["fxTime"]) - target).total_seconds())
+            if best_gap is None or gap < best_gap:
+                best, best_gap = h, gap
+        if best is None or best_gap > 6 * 3600:
             return ""
-        pick = min(cand, key=lambda h: abs(int(h["fxTime"][11:13]) - hour))
-        return f"{qw_emoji(pick['text'])} {pick['text']} {pick['temp']}°C"
+        return f"{qw_emoji(best['text'])} {best['text']} {best['temp']}°C"
 
     def day_text(d):
         if d["textDay"] == d["textNight"]:
@@ -203,12 +209,14 @@ def qw_weather_lines(host, key):
         f"上午 {seg(d0['fxDate'], 11)}",
         f"下午 {seg(d0['fxDate'], 17)}",
         f"晚上 {seg(d0['fxDate'], 22)}"] if not x.endswith(" "))
+    seg_line = (f"⏱ {segs}" if segs else
+                f"⏱ 今日 {day_text(d0)}，{d0['tempMin']}~{d0['tempMax']}°C")
     return [
         f"🌈 丹东天气 · {now:%Y-%m-%d}",
         f"{qw_emoji(d0['textDay'])} {day_text(d0)}，{d0['tempMin']}~{d0['tempMax']}°C",
         f"🌡 现在 {now_d['temp']}°C（体感 {now_d['feelsLike']}°C）｜💧 湿度 {now_d['humidity']}%",
         f"🌬 {wind} {now_d['windSpeed']}km/h｜☂️ 降雨概率最高 {day_pop(d0['fxDate'])}%",
-        f"⏱ {segs}",
+        seg_line,
         f"🌅 日出 {d0['sunrise']} · 🌇 日落 {d0['sunset']}",
         day_line("明日", daily[1]),
         day_line("后日", daily[2]),
