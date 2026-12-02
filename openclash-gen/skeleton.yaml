@@ -84,6 +84,7 @@ proxy-groups:
   - 🇸🇬 新加坡节点
   - 🇺🇸 美国节点
   - 🇳🇱 荷兰节点
+  - 🇨🇦 加拿大节点
   - DIRECT
   include-all: true
 - name: ♻️ 自动选择
@@ -155,6 +156,14 @@ proxy-groups:
   lazy: true
   filter: (?i)(荷兰|阿姆斯特丹|NL|Netherlands|Amsterdam|AMS)
   include-all: true
+- name: 🇨🇦 加拿大节点
+  type: url-test
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  tolerance: 50
+  lazy: true
+  filter: (?i)(加拿大|多伦多|温哥华|蒙特利尔|卡尔加里|渥太华|Canada|Toronto|Vancouver|Montreal|Calgary|Ottawa|YYZ|YVR|YUL|YYC|🇨🇦)
+  include-all: true
 - name: 🤖 AI服务
   type: fallback
   url: https://www.gstatic.com/generate_204
@@ -164,6 +173,7 @@ proxy-groups:
   - 🇯🇵 日本节点
   - 🇺🇸 美国节点
   - 🇸🇬 新加坡节点
+  - 🇨🇦 加拿大节点
   - 🚀 节点选择
 - name: 💎 Gemini
   type: select
