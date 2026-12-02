@@ -32,7 +32,7 @@ XMLTV = [
 
 def make_entry(slug, name, url, ext):
     pid = slug + hashlib.md5(url.encode("utf-8")).hexdigest()[:8].upper()
-    return pid, {
+    entry = {
         "id.provider": pid,
         "name": name,
         "file.source": url,
@@ -43,6 +43,12 @@ def make_entry(slug, name, url, ext):
         "counter.error": 0,
         "last.update": "",
     }
+    if ext == ".m3u":
+        # /stream/ reads the buffer mode per playlist; with no "buffer"
+        # key it returns 200 then hangs with zero bytes. "-" (the web
+        # UI's no-buffering value) makes it 302 to the source instead.
+        entry["buffer"] = "-"
+    return pid, entry
 
 
 def main():
@@ -54,6 +60,9 @@ def main():
     stamp = time.strftime("%Y%m%d-%H%M%S")
     shutil.copy2(path, "%s.bak-%s" % (path, stamp))
     files = settings.setdefault("files", {})
+    # Default false makes Threadfin strip every non-ASCII character
+    # from EPG programme titles when it builds its XMLTV.
+    settings["enableNonAscii"] = True
     added = []
     for kind, items, ext in (("m3u", M3U, ".m3u"), ("xmltv", XMLTV, ".xml")):
         bucket = files.setdefault(kind, {})
