@@ -80,7 +80,6 @@ proxy-groups:
   - 🇭🇰 香港节点
   - 🇹🇼 台湾节点
   - 🇯🇵 日本节点
-  - 🇰🇷 韩国节点
   - 🇸🇬 新加坡节点
   - 🇺🇸 美国节点
   - 🇳🇱 荷兰节点
@@ -123,14 +122,6 @@ proxy-groups:
   tolerance: 50
   lazy: true
   filter: (?i)(日|日本|东京|大阪|JP|Japan|Tokyo|Osaka|NRT|HND)
-  include-all: true
-- name: 🇰🇷 韩国节点
-  type: url-test
-  url: https://www.gstatic.com/generate_204
-  interval: 300
-  tolerance: 50
-  lazy: true
-  filter: (?i)(韩|韩国|首尔|KR|Korea|Seoul|ICN)
   include-all: true
 - name: 🇸🇬 新加坡节点
   type: url-test
