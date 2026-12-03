@@ -1,7 +1,8 @@
 import glob, json, re, time, urllib.request
-from collections import Counter
 
 SRC = "192.168.123.222"
+DUR = 60
+STEP = 3
 
 def find_secret():
     pats = ["/tmp/openclash_config/*.yaml", "/etc/openclash/*.yaml", "/etc/openclash/config/*.yaml"]
@@ -39,21 +40,26 @@ def snap(secret):
 
 secret = find_secret()
 print("secret found:", bool(secret))
-a = snap(secret)
-time.sleep(20)
-b = snap(secret)
+seen = {}
+n = int(DUR / STEP) + 1
+for i in range(n):
+    try:
+        cur = snap(secret)
+    except Exception as e:
+        print("snap error:", e)
+        cur = {}
+    for cid, v in cur.items():
+        if v["src"] != SRC:
+            continue
+        e = seen.setdefault(cid, dict(v, maxdown=0, maxup=0, polls=0, first=i * STEP))
+        e["maxdown"] = max(e["maxdown"], v["down"])
+        e["maxup"] = max(e["maxup"], v["up"])
+        e["polls"] += 1
+        e["dest"], e["net"], e["rule"], e["chains"] = v["dest"], v["net"], v["rule"], v["chains"]
+    if i < n - 1:
+        time.sleep(STEP)
 
-mine = {k: v for k, v in b.items() if v["src"] == SRC}
-if not mine:
-    cnt = Counter(v["src"] for v in b.values())
-    print("no connections from %s; sources now: %s" % (SRC, dict(cnt)))
-else:
-    print("phone %s: %d connections, 20s window, sorted by download growth" % (SRC, len(mine)))
-    rows = []
-    for k, v in mine.items():
-        d0 = a.get(k, {}).get("down", 0)
-        u0 = a.get(k, {}).get("up", 0)
-        rows.append((v["down"] - d0, v["up"] - u0, v))
-    rows.sort(key=lambda x: (x[0], x[1]))
-    for dd, uu, v in rows:
-        print("down+%dB up+%dB total_down=%d %s %s rule=%s chains=%s" % (dd, uu, v["down"], v["net"], v["dest"], v["rule"], v["chains"]))
+print("phone %s: %d unique connections over %ds, sorted by max download" % (SRC, len(seen), DUR))
+for e in sorted(seen.values(), key=lambda x: x["maxdown"]):
+    print("maxdown=%d maxup=%d seen=%dx first=%ds %s %s rule=%s chains=%s" % (
+        e["maxdown"], e["maxup"], e["polls"], e["first"], e["net"], e["dest"], e["rule"], e["chains"]))
