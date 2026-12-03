@@ -472,5 +472,6 @@ rules:
 - RULE-SET,NetEaseMusic,DIRECT
 - GEOSITE,cn,DIRECT
 - GEOIP,private,DIRECT,no-resolve
+- AND,((NETWORK,UDP),(DST-PORT,443),(GEOIP,CN)),REJECT
 - GEOIP,CN,DIRECT
 - MATCH,🐟 漏网之鱼
