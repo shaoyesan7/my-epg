@@ -13,87 +13,36 @@ secret: ''
 profile:
   store-selected: true
   store-fake-ip: true
-sniffer:
-  enable: true
-  sniff:
-    TLS:
-      ports:
-      - 443
-      - 8443
-    HTTP:
-      ports:
-      - 80
-      - 8080-8880
-      override-destination: true
-  skip-domain:
-  - Mijia Cloud
-  - +.push.apple.com
 dns:
   enable: true
   listen: 0.0.0.0:1053
   ipv6: false
-  respect-rules: true
-  proxy-server-nameserver:
-  - https://dns.alidns.com/dns-query
-  - https://doh.pub/dns-query
-  enhanced-mode: fake-ip
-  fake-ip-range: 198.18.0.1/16
-  fake-ip-filter:
-  - '*.lan'
-  - '*.local'
-  - localhost.ptlogin2.qq.com
-  - +.msftconnecttest.com
-  - +.msftncsi.com
-  - time.*.com
-  - time.*.gov
-  - pool.ntp.org
-  - +.music.163.com
-  - +.126.net
-  - +.kuaishou.com
-  - +.kuaishou.cn
-  - +.kwai.com
-  - +.kwaicdn.com
-  - +.yximgs.com
-  - +.gifshow.com
-  - +.ksapisrv.com
-  - +.kuiniuca.com
-  - +.inkuai.com
+  use-hosts: true
   default-nameserver:
   - 223.5.5.5
   - 119.29.29.29
+  - 114.114.114.114
   nameserver:
+  - https://sm2.doh.pub/dns-query
   - https://dns.alidns.com/dns-query
-  - https://doh.pub/dns-query
   fallback:
-  - https://dns.google/dns-query
-  - https://cloudflare-dns.com/dns-query
+  - 8.8.4.4
+  - 208.67.220.220
   fallback-filter:
     geoip: true
     geoip-code: CN
     ipcidr:
     - 240.0.0.0/4
+    - 127.0.0.1/32
+    - 0.0.0.0/32
+    domain:
+    - '+.google.com'
+    - '+.facebook.com'
+    - '+.youtube.com'
   nameserver-policy:
     geosite:cn,private:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
-    +.kuaishou.com:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
-    +.kwai.com:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
-    +.kwaicdn.com:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
-    +.yximgs.com:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
-    +.gifshow.com:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
-    geosite:geolocation-!cn:
-    - https://dns.google/dns-query
-    - https://cloudflare-dns.com/dns-query
 proxies: []
 proxy-groups:
 - name: 🚀 节点选择
@@ -371,16 +320,7 @@ rules:
 - DOMAIN-SUFFIX,pangolin.snssdk.com,DIRECT
 - DOMAIN-SUFFIX,sigmob.cn,DIRECT
 - DOMAIN,sdk.e.qq.com,DIRECT
-- DOMAIN-SUFFIX,inkuai.com,🚀 节点选择
-- IP-CIDR,202.69.4.83/32,🚀 节点选择,no-resolve
-- IP-CIDR,106.39.206.110/32,🚀 节点选择,no-resolve
-- IP-CIDR,42.101.94.86/32,🚀 节点选择,no-resolve
-- IP-CIDR,123.184.153.0/24,🚀 节点选择,no-resolve
-- IP-CIDR,123.184.63.119/32,🚀 节点选择,no-resolve
-- IP-CIDR,123.184.101.0/24,🚀 节点选择,no-resolve
-- IP-CIDR,106.120.178.0/24,🚀 节点选择,no-resolve
 - RULE-SET,Advertising,⛔ 广告拦截
-- GEOSITE,category-ads-all,⛔ 广告拦截
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
 - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
@@ -491,6 +431,9 @@ rules:
 - DOMAIN-SUFFIX,kwaicdn.com,DIRECT
 - DOMAIN-SUFFIX,yximgs.com,DIRECT
 - DOMAIN-SUFFIX,gifshow.com,DIRECT
+- DOMAIN-SUFFIX,ksapisrv.com,DIRECT
+- DOMAIN-SUFFIX,kuiniuca.com,DIRECT
+- DOMAIN-SUFFIX,inkuai.com,DIRECT
 - RULE-SET,Bilibili,DIRECT
 - RULE-SET,NetEaseMusic,DIRECT
 - GEOSITE,cn,DIRECT
