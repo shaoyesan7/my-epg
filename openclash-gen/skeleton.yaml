@@ -356,6 +356,7 @@ rule-providers:
     path: ./ruleset/NetEaseMusic.yaml
     interval: 86400
 rules:
+- DOMAIN-SUFFIX,e.kuaishou.com,DIRECT
 - RULE-SET,Advertising,⛔ 广告拦截
 - GEOSITE,category-ads-all,⛔ 广告拦截
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
@@ -472,6 +473,5 @@ rules:
 - RULE-SET,NetEaseMusic,DIRECT
 - GEOSITE,cn,DIRECT
 - GEOIP,private,DIRECT,no-resolve
-- AND,((NETWORK,UDP),(DST-PORT,443),(GEOIP,CN)),REJECT
 - GEOIP,CN,DIRECT
 - MATCH,🐟 漏网之鱼
