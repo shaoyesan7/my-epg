@@ -1,18 +1,32 @@
-import json, time, urllib.request
+import glob, json, re, time, urllib.request
 from collections import Counter
 
-API = "http://127.0.0.1:9090/connections"
 SRC = "192.168.123.222"
 
-def snap():
-    with urllib.request.urlopen(API, timeout=10) as r:
+def find_secret():
+    pats = ["/tmp/openclash_config/*.yaml", "/etc/openclash/*.yaml", "/etc/openclash/config/*.yaml"]
+    for pat in pats:
+        for f in glob.glob(pat):
+            try:
+                for line in open(f, errors="ignore"):
+                    m = re.match(r"secret:\s*['\"]?([^'\"\s]+)", line.strip())
+                    if m:
+                        return m.group(1)
+            except Exception:
+                pass
+    return None
+
+def snap(secret):
+    req = urllib.request.Request("http://127.0.0.1:9090/connections")
+    if secret:
+        req.add_header("Authorization", "Bearer " + secret)
+    with urllib.request.urlopen(req, timeout=10) as r:
         data = json.load(r)
     out = {}
     for c in data.get("connections", []):
         m = c.get("metadata", {})
-        key = c.get("id")
         host = m.get("host") or m.get("destinationIP") or "?"
-        out[key] = {
+        out[c.get("id")] = {
             "src": m.get("sourceIP"),
             "dest": "%s:%s" % (host, m.get("destinationPort")),
             "net": m.get("network"),
@@ -23,9 +37,11 @@ def snap():
         }
     return out
 
-a = snap()
+secret = find_secret()
+print("secret found:", bool(secret))
+a = snap(secret)
 time.sleep(20)
-b = snap()
+b = snap(secret)
 
 mine = {k: v for k, v in b.items() if v["src"] == SRC}
 if not mine:
