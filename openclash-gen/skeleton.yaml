@@ -49,6 +49,15 @@ dns:
   - pool.ntp.org
   - +.music.163.com
   - +.126.net
+  - +.kuaishou.com
+  - +.kuaishou.cn
+  - +.kwai.com
+  - +.kwaicdn.com
+  - +.yximgs.com
+  - +.gifshow.com
+  - +.ksapisrv.com
+  - +.kuiniuca.com
+  - +.inkuai.com
   default-nameserver:
   - 223.5.5.5
   - 119.29.29.29
