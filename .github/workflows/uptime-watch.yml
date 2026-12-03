@@ -26,4 +26,4 @@ jobs:
           git config user.email "actions@github.com"
           git add weather/uptime_state.txt
           git diff --cached --quiet || git commit -m "Update uptime state"
-          git push
+          for i in 1 2 3; do git pull --rebase && git push && break || sleep 5; done
