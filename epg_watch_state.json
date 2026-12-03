@@ -1,0 +1,11 @@
+{
+ "fingerprints": {
+  "112114": "etag:\"6b10ecd2-359c9\"",
+  "epgpw": "etag:W/\"6b10b2fe-77d9d3\"",
+  "kuke31": "etag:\"37fcc07c795ae3cff30282507eb8ba2c3f11362e6355e599bb398ab5695084f3\"",
+  "plsy1": "etag:\"af0211dc8dfcaa5ca465547768b1801b2bc21f3453fceb533c38f2fc0b761113\"",
+  "sxhz": "sha256:84ce9c893ea075101c61addf72b88c41318ee070623d59a567c50830dee183dd",
+  "zsdc": "etag:\"fd23b1628f1c6a0d7a1921ab5ed04032\""
+ },
+ "last_build_epoch": 0
+}
