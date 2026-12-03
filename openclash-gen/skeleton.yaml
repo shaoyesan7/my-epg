@@ -67,6 +67,21 @@ dns:
     geosite:cn,private:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
+    +.kuaishou.com:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+    +.kwai.com:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+    +.kwaicdn.com:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+    +.yximgs.com:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+    +.gifshow.com:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
     geosite:geolocation-!cn:
     - https://dns.google/dns-query
     - https://cloudflare-dns.com/dns-query
@@ -447,6 +462,12 @@ rules:
 - RULE-SET,Steam,🎮 游戏平台
 - GEOSITE,epicgames,🎮 游戏平台
 - GEOSITE,ea,🎮 游戏平台
+- DOMAIN-SUFFIX,kuaishou.com,DIRECT
+- DOMAIN-SUFFIX,kuaishou.cn,DIRECT
+- DOMAIN-SUFFIX,kwai.com,DIRECT
+- DOMAIN-SUFFIX,kwaicdn.com,DIRECT
+- DOMAIN-SUFFIX,yximgs.com,DIRECT
+- DOMAIN-SUFFIX,gifshow.com,DIRECT
 - RULE-SET,Bilibili,DIRECT
 - RULE-SET,NetEaseMusic,DIRECT
 - GEOSITE,cn,DIRECT
