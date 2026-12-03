@@ -357,6 +357,11 @@ rule-providers:
     interval: 86400
 rules:
 - DOMAIN-SUFFIX,e.kuaishou.com,DIRECT
+- DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,DIRECT
+- DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,DIRECT
+- DOMAIN-SUFFIX,pangolin.snssdk.com,DIRECT
+- DOMAIN-SUFFIX,sigmob.cn,DIRECT
+- DOMAIN,sdk.e.qq.com,DIRECT
 - RULE-SET,Advertising,⛔ 广告拦截
 - GEOSITE,category-ads-all,⛔ 广告拦截
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
