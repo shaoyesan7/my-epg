@@ -2,15 +2,15 @@
 """Self-built uptime watcher -> ntfy (free replacement for UptimeRobot's
 paid webhook). Runs every 10 min via the uptime-watch workflow.
 
-Checks five services with an HTTP GET (any response < 500 counts as up;
+Checks three services with an HTTP GET (any response < 500 counts as up;
 a 4xx still proves the service is alive). Each service gets two attempts
 before it is called down, to ride out cold starts. State lives in
 weather/uptime_state.txt, committed back by the workflow; a push goes
 out when a service flips state. The very first run pushes one
-"watcher online" summary listing all five states.
+"watcher online" summary listing all three states.
 
 Daily proof-of-life: on the first run at/after 08:00 Beijing time each
-day, a summary listing all five states is pushed even when nothing
+day, a summary listing all three states is pushed even when nothing
 changed (the date is kept as __last_summary in the state file). If that
 daily summary ever fails to arrive, the watcher itself is the problem.
 
@@ -36,8 +36,6 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
 SUMMARY_HOUR = 8  # daily proof-of-life summary on first run at/after 08:00
 
 SERVICES = [
-    ("MoonTVPlus", "http://sg-sgp06.altare.global:25391"),
-    ("台湾女声TTS", "http://sg-sgp11.tryaltare.ai:30772"),
     ("弹幕主力线Uppcoder",
      "https://ubuod4k1-node-js-danmu-api.apps-1.websson.cloud"),
     ("弹幕备用线Prisma",
