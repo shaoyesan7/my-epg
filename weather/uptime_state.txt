@@ -1,6 +1,4 @@
-MoonTVPlus=down
-台湾女声TTS=down
 弹幕主力线Uppcoder=up
 弹幕备用线Prisma=up
 FreshRSS=up
-__last_summary=2026-12-09
+__last_summary=2026-12-10
