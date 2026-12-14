@@ -280,6 +280,10 @@ rule-providers:
     path: ./ruleset/NetEaseMusic.yaml
     interval: 86400
 rules:
+- DOMAIN-SUFFIX,pages.dev,DIRECT
+- DOMAIN-SUFFIX,syf825.kz.ci,DIRECT
+- DOMAIN-SUFFIX,syf825.pvf.cc,DIRECT
+- DOMAIN-SUFFIX,syf825.xyz.ci,DIRECT
 - DOMAIN-SUFFIX,e.kuaishou.com,DIRECT
 - DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,⛔ 广告拦截
 - DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,⛔ 广告拦截
