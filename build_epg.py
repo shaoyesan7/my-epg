@@ -3,7 +3,7 @@
 """
 EPG 合成器（给峰少自用）
 
-思路：没有任何单一免费源能同时做到「过去7天 + 未来3天 + 频道全」，
+思路：没有任何单一免费源能同时做到「过去7天 + 未来7天 + 频道全」，
 所以把几个每天更新的 XMLTV 源按优先级合并：
   1. zsdc   https://epg.zsdc.eu.org/t.xml.gz            过去7天, 未来约2天, 更新勤
   2. kuke31 https://raw.githubusercontent.com/kuke31/xmlgz/main/all.xml.gz
@@ -13,16 +13,17 @@ EPG 合成器（给峰少自用）
   4. 112114 https://epg.112114.xyz/pp.xml.gz            当天, 频道多(500+)
 
 外加一道「补预告」工序（不是第五个平级源）：
-  epgpw https://epg.pw/xmltv/epg_CN.xml  无回放, 预告最长(约6天)。它的节目时间轴与上面
+  epgpw https://epg.pw/xmltv/epg_CN.xml  无回放, 预告最长(约6-7天)。它的节目时间轴与上面
   四源对不齐（同一节目开始时间常差几分钟），若当平级源按时段去重, 会把今天/明天的
   节目单叠出双份。所以只做尾部补齐：四源合并完之后, 对每个频道, 只把 epgpw 里
-  开始时间晚于该频道现有最晚节目的条目接在后面（自带去重, 上限今天+6天）。
+  开始时间晚于该频道现有最晚节目的条目接在后面（自带去重, 上限今天+7天）。
   已有日期范围一条不动；epgpw 抓取失败时整道工序跳过, 不影响主单发布。
 
 合并规则：
   - 频道按「规范名」对齐（CCTV-1 / CCTV1 / CCTV1综合 视为同一频道）
   - 同一频道同一开始时间的节目，按源优先级取先出现的一条（去重）
-  - 四源只保留 [今天-6天, 今天+3天] 窗口内的节目；epgpw 补齐部分单独放宽到今天+6天
+  - 全部来源统一保留 [今天-6天, 今天+7天] 窗口内的节目（过去7天含当天回看 + 未来7天预告）；
+  epgpw/sxhz 仍只做尾部补齐, 不碰已有覆盖范围
 输出：epg.xml / epg.xml.gz + stats.json（频道数、节目数、实际日期范围）
 """
 import gzip
@@ -48,6 +49,11 @@ PW_URL = "https://epg.pw/xmltv/epg_CN.xml"
 SXHZ_URL = "https://epg.sxhz.de5.net/epg/index.php?type=gz"
 
 UA = {"User-Agent": "Mozilla/5.0 (epg-merge for personal use)"}
+
+# 窗口：过去7天含当天（回看）+ 未来7天预告。与 FengShaoTV 的
+# Subscriptions.EPG_PAST_DAYS / EPG_FUTURE_DAYS 保持一致。
+PAST_DAYS = 6        # today-6 .. today 共7天
+FUTURE_DAYS = 7      # today+7 为预告上限（含）
 
 
 def canon(name: str) -> str:
@@ -109,7 +115,7 @@ def append_pw(merged, chan_display, today):
     for c, start, stop, title, desc in merged:
         if start > last_start.get(c, ""):
             last_start[c] = start
-    cap = (today + timedelta(days=6)).strftime("%Y%m%d")
+    cap = (today + timedelta(days=FUTURE_DAYS)).strftime("%Y%m%d")
     seen = {(c, s) for c, s, *_ in merged}
     added = 0
     for cid, start, stop, title, desc in programmes:
@@ -134,10 +140,10 @@ def append_sxhz(merged, chan_display, today, win_start):
     与主单同名的频道会被 Threadfin 随机挂到较短的那份上（CCTV-1 只到当天）。
     改为像 epgpw 一样并进本流水线当原料, Threadfin 只用主单一份：
       - 已有频道（按规范名对齐, 或 sxhz 的原始 id 恰好就是主单频道 id）：
-        只做尾部补齐, 规则同 epgpw（晚于现有最晚节目才接, 去重, 上限+6天）；
+        只做尾部补齐, 规则同 epgpw（晚于现有最晚节目才接, 去重, 上限+7天）；
       - 全新频道（sxhz 独有）：整台并入, 频道 id 沿用 sxhz 的 id（Threadfin
         里已有频道正是按这个 id 挂 sxhz 的, 并入后可原样改挂主单）, 节目裁到
-        [今天-6天, 今天+6天] 窗口, 自带去重；没有任何在窗口内节目的不建台。
+        [今天-6天, 今天+7天] 窗口, 自带去重；没有任何在窗口内节目的不建台。
     返回 (尾部补齐条数, 新增频道数)。抓取/解析失败抛异常, 调用方跳过。"""
     raw = fetch(SXHZ_URL)
     channels, programmes = parse_xmltv(raw)
@@ -157,7 +163,7 @@ def append_sxhz(merged, chan_display, today, win_start):
     for c, start, stop, title, desc in merged:
         if start > last_start.get(c, ""):
             last_start[c] = start
-    cap = (today + timedelta(days=6)).strftime("%Y%m%d")
+    cap = (today + timedelta(days=FUTURE_DAYS)).strftime("%Y%m%d")
     win_lo = win_start.strftime("%Y%m%d")
     seen = {(c, s) for c, s, *_ in merged}
     added_tail = 0
@@ -195,8 +201,8 @@ def append_sxhz(merged, chan_display, today, win_start):
 
 def main(out_xml="epg.xml"):
     today = datetime.now(CN_TZ).date()
-    win_start = today - timedelta(days=6)   # 过去7天含当天
-    win_end = today + timedelta(days=3)     # 未来3天预告
+    win_start = today - timedelta(days=PAST_DAYS)    # 过去7天含当天
+    win_end = today + timedelta(days=FUTURE_DAYS)    # 未来7天预告
 
     def in_window(start_str: str) -> bool:
         d = datetime.strptime(start_str[:8], "%Y%m%d").date()
