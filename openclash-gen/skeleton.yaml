@@ -160,9 +160,6 @@ proxy-groups:
   - 🇸🇬 新加坡节点
   - 🇺🇸 美国节点
   - 🇨🇦 加拿大节点
-  - 🚀 节点选择
-  - 🇭🇰 香港节点
-  - 🇯🇵 日本节点
 - name: 🎵 国际音乐
   type: select
   proxies:
