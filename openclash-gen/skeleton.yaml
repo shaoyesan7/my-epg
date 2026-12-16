@@ -156,6 +156,16 @@ proxy-groups:
 - name: 📺 YouTube
   type: select
   proxies:
+  - 🇯🇵 日本节点
+  - 🚀 节点选择
+  - 🇭🇰 香港节点
+  - 🇰🇷 韩国节点
+  - 🇸🇬 新加坡节点
+  - 🇺🇸 美国节点
+  - 🇨🇦 加拿大节点
+- name: 🎬 AI视频
+  type: select
+  proxies:
   - 🇰🇷 韩国节点
   - 🇸🇬 新加坡节点
   - 🇺🇸 美国节点
@@ -335,8 +345,8 @@ rules:
 - DOMAIN-SUFFIX,groq.com,🤖 AI服务
 - DOMAIN-SUFFIX,agnes-ai.com,🤖 AI服务
 - DOMAIN-SUFFIX,agnes-ai.space,🤖 AI服务
-- DOMAIN,youtubei.googleapis.com,📺 YouTube
-- DOMAIN-SUFFIX,youtube.googleapis.com,📺 YouTube
+- DOMAIN,youtubei.googleapis.com,🎬 AI视频
+- DOMAIN-SUFFIX,youtube.googleapis.com,🎬 AI视频
 - RULE-SET,Google,🔍 Google
 - GEOSITE,google,🔍 Google
 - RULE-SET,GitHub,🐙 GitHub
