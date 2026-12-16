@@ -338,6 +338,8 @@ rules:
 - DOMAIN-SUFFIX,groq.com,🤖 AI服务
 - DOMAIN-SUFFIX,agnes-ai.com,🤖 AI服务
 - DOMAIN-SUFFIX,agnes-ai.space,🤖 AI服务
+- DOMAIN,youtubei.googleapis.com,📺 YouTube
+- DOMAIN-SUFFIX,youtube.googleapis.com,📺 YouTube
 - RULE-SET,Google,🔍 Google
 - GEOSITE,google,🔍 Google
 - RULE-SET,GitHub,🐙 GitHub
