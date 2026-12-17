@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-17 10:03:40 +0800",
+  "generated_at": "2026-12-17 10:39:03 +0800",
   "window": [
     "2026-12-11",
     "2026-12-24"
   ],
-  "channels": 1186,
-  "programmes": 265267,
+  "channels": 1184,
+  "programmes": 265022,
   "date_range": [
     "20261211",
     "20261223"
@@ -26,11 +26,11 @@
     "20261223"
   ],
   "sources": {
-    "zsdc": "channels=127 added_programmes=38949",
+    "zsdc": "channels=125 added_programmes=38702",
     "kuke31": "channels=510 added_programmes=111957",
     "plsy1": "channels=164 added_programmes=24439",
-    "112114": "channels=525 added_programmes=10188",
+    "112114": "channels=525 added_programmes=10191",
     "epgpw": "appended_programmes=7823",
-    "sxhz": "appended_programmes=5429 new_channels=270"
+    "sxhz": "appended_programmes=5428 new_channels=270"
   }
 }
