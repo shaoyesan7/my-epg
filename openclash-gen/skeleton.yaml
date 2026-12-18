@@ -133,9 +133,9 @@ proxy-groups:
 - name: 💎 Gemini
   type: select
   proxies:
-  - 🇺🇸 美国节点
-  - 🇯🇵 日本节点
-  - 🚀 节点选择
+  - 🇨🇦 加拿大节点
+  - 🇰🇷 韩国节点
+  - 🇸🇬 新加坡节点
 - name: 🔍 Google
   type: select
   proxies:
@@ -168,7 +168,6 @@ proxy-groups:
   proxies:
   - 🇰🇷 韩国节点
   - 🇸🇬 新加坡节点
-  - 🇺🇸 美国节点
   - 🇨🇦 加拿大节点
 - name: 🎵 国际音乐
   type: select
