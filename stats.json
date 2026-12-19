@@ -1,17 +1,16 @@
 {
-  "generated_at": "2026-12-19 23:31:23 +0800",
+  "generated_at": "2026-12-20 00:34:04 +0800",
   "window": [
-    "2026-12-13",
-    "2026-12-26"
+    "2026-12-14",
+    "2026-12-27"
   ],
-  "channels": 1186,
-  "programmes": 269871,
+  "channels": 1162,
+  "programmes": 249820,
   "date_range": [
-    "20261213",
+    "20261214",
     "20261225"
   ],
   "dates": [
-    "20261213",
     "20261214",
     "20261215",
     "20261216",
@@ -26,11 +25,11 @@
     "20261225"
   ],
   "sources": {
-    "zsdc": "channels=127 added_programmes=40285",
-    "kuke31": "channels=510 added_programmes=113465",
-    "plsy1": "channels=164 added_programmes=24604",
-    "112114": "channels=522 added_programmes=10300",
-    "epgpw": "appended_programmes=10108",
-    "sxhz": "appended_programmes=4639 new_channels=270"
+    "zsdc": "channels=127 added_programmes=35766",
+    "kuke31": "channels=510 added_programmes=113854",
+    "plsy1": "channels=164 added_programmes=20313",
+    "112114": "channels=481 added_programmes=8688",
+    "epgpw": "appended_programmes=9153",
+    "sxhz": "appended_programmes=3117 new_channels=271"
   }
 }
