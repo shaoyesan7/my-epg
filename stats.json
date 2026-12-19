@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-20 00:34:04 +0800",
+  "generated_at": "2026-12-20 04:03:41 +0800",
   "window": [
     "2026-12-14",
     "2026-12-27"
   ],
-  "channels": 1162,
-  "programmes": 249820,
+  "channels": 891,
+  "programmes": 192494,
   "date_range": [
     "20261214",
     "20261225"
@@ -25,11 +25,11 @@
     "20261225"
   ],
   "sources": {
-    "zsdc": "channels=127 added_programmes=35766",
-    "kuke31": "channels=510 added_programmes=113854",
-    "plsy1": "channels=164 added_programmes=20313",
-    "112114": "channels=481 added_programmes=8688",
-    "epgpw": "appended_programmes=9153",
-    "sxhz": "appended_programmes=3117 new_channels=271"
+    "zsdc": "channels=127 added_programmes=36614",
+    "kuke31": "channels=510 added_programmes=113489",
+    "plsy1": "channels=164 added_programmes=25543",
+    "112114": "channels=481 added_programmes=8649",
+    "epgpw": "appended_programmes=8199",
+    "sxhz": "FAILED: The read operation timed out"
   }
 }
