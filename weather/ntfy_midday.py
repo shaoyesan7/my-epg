@@ -335,7 +335,7 @@ def main():
         data=body.encode("utf-8"),
         headers={**UA, "Title": title.encode("utf-8")},
         method="POST")
-    import time, urllib.error
+    import time
     for attempt in range(4):
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
