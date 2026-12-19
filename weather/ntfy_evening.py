@@ -159,8 +159,18 @@ def main():
         data=body.encode("utf-8"),
         headers={**UA, "Title": title.encode("utf-8")},
         method="POST")
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        print("ntfy response:", resp.read().decode("utf-8")[:300])
+    import time, urllib.error
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                print("ntfy response:", resp.read().decode("utf-8")[:300])
+            return
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503) or attempt == 3:
+                raise
+            wait = 20 * (2 ** attempt)
+            print(f"ntfy HTTP {e.code}, retry in {wait}s")
+            time.sleep(wait)
 
 
 if __name__ == "__main__":
