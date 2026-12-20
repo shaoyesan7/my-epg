@@ -169,6 +169,13 @@ proxy-groups:
   - 🇰🇷 韩国节点
   - 🇸🇬 新加坡节点
   - 🇨🇦 加拿大节点
+- name: 🛒 GooglePlay
+  type: select
+  proxies:
+  - 🇰🇷 韩国节点
+  - 🇸🇬 新加坡节点
+  - 🇨🇦 加拿大节点
+  - 🇯🇵 日本节点
 - name: 🎵 国际音乐
   type: select
   proxies:
@@ -346,6 +353,10 @@ rules:
 - DOMAIN-SUFFIX,agnes-ai.space,🤖 AI服务
 - DOMAIN,youtubei.googleapis.com,🎬 AI视频
 - DOMAIN-SUFFIX,youtube.googleapis.com,🎬 AI视频
+- DOMAIN,play.google.com,🛒 GooglePlay
+- DOMAIN,android.clients.google.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,play.googleapis.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,play-fe.googleapis.com,🛒 GooglePlay
 - RULE-SET,Google,🔍 Google
 - GEOSITE,google,🔍 Google
 - RULE-SET,GitHub,🐙 GitHub
