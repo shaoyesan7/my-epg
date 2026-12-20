@@ -360,6 +360,7 @@ rules:
 - DOMAIN-SUFFIX,gvt1.com,🛒 GooglePlay
 - DOMAIN-SUFFIX,gvt2.com,🛒 GooglePlay
 - DOMAIN,dl.google.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,auroraoss.com,🛒 GooglePlay
 - RULE-SET,Google,🔍 Google
 - GEOSITE,google,🔍 Google
 - RULE-SET,GitHub,🐙 GitHub
