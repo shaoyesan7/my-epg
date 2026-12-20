@@ -357,6 +357,9 @@ rules:
 - DOMAIN,android.clients.google.com,🛒 GooglePlay
 - DOMAIN-SUFFIX,play.googleapis.com,🛒 GooglePlay
 - DOMAIN-SUFFIX,play-fe.googleapis.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,gvt1.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,gvt2.com,🛒 GooglePlay
+- DOMAIN,dl.google.com,🛒 GooglePlay
 - RULE-SET,Google,🔍 Google
 - GEOSITE,google,🔍 Google
 - RULE-SET,GitHub,🐙 GitHub
