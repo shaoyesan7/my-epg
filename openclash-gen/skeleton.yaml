@@ -39,6 +39,12 @@ dns:
     - '+.google.com'
     - '+.facebook.com'
     - '+.youtube.com'
+    - '+.gvt1.com'
+    - '+.gvt2.com'
+    - '+.googleapis.com'
+    - '+.googleusercontent.com'
+    - '+.googlevideo.com'
+    - '+.ggpht.com'
   nameserver-policy:
     geosite:cn,private:
     - https://dns.alidns.com/dns-query
@@ -353,13 +359,17 @@ rules:
 - DOMAIN-SUFFIX,agnes-ai.space,🤖 AI服务
 - DOMAIN,youtubei.googleapis.com,🎬 AI视频
 - DOMAIN-SUFFIX,youtube.googleapis.com,🎬 AI视频
-- DOMAIN,play.google.com,🛒 GooglePlay
-- DOMAIN,android.clients.google.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,play.google.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,android.clients.google.com,🛒 GooglePlay
 - DOMAIN-SUFFIX,play.googleapis.com,🛒 GooglePlay
 - DOMAIN-SUFFIX,play-fe.googleapis.com,🛒 GooglePlay
 - DOMAIN-SUFFIX,gvt1.com,🛒 GooglePlay
 - DOMAIN-SUFFIX,gvt2.com,🛒 GooglePlay
-- DOMAIN,dl.google.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,dl.google.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,storage.googleapis.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,googleusercontent.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,ggpht.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,googlevideo.com,📺 YouTube
 - DOMAIN-SUFFIX,auroraoss.com,🛒 GooglePlay
 - RULE-SET,Google,🔍 Google
 - GEOSITE,google,🔍 Google
