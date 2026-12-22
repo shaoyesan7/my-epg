@@ -45,6 +45,8 @@ dns:
     - '+.googleusercontent.com'
     - '+.googlevideo.com'
     - '+.ggpht.com'
+    - '+.gvt3.com'
+    - '+.gstatic.com'
   nameserver-policy:
     geosite:cn,private:
     - https://dns.alidns.com/dns-query
@@ -369,6 +371,11 @@ rules:
 - DOMAIN-SUFFIX,storage.googleapis.com,🛒 GooglePlay
 - DOMAIN-SUFFIX,googleusercontent.com,🛒 GooglePlay
 - DOMAIN-SUFFIX,ggpht.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,gvt3.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,gstatic.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,dl-ssl.google.com,🛒 GooglePlay
+- DOMAIN-SUFFIX,android.apis.google.com,🛒 GooglePlay
+- DOMAIN-KEYWORD,mtalk,🛒 GooglePlay
 - DOMAIN-SUFFIX,googlevideo.com,📺 YouTube
 - DOMAIN-SUFFIX,auroraoss.com,🛒 GooglePlay
 - RULE-SET,Google,🔍 Google
