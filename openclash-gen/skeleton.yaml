@@ -172,10 +172,10 @@ proxy-groups:
 - name: 🛒 GooglePlay
   type: select
   proxies:
-  - 🇰🇷 韩国节点
+  - 🇯🇵 日本节点
   - 🇸🇬 新加坡节点
   - 🇨🇦 加拿大节点
-  - 🇯🇵 日本节点
+  - 🇰🇷 韩国节点
 - name: 🎵 国际音乐
   type: select
   proxies:
