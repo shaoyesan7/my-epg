@@ -68,20 +68,20 @@ proxy-groups:
   include-all: true
 - name: ♻️ 自动选择
   type: url-test
-  url: https://www.gstatic.com/generate_204
+  url: http://www.gstatic.com/generate_204
   interval: 300
   tolerance: 50
   lazy: true
   include-all: true
 - name: 🔯 故障转移
   type: fallback
-  url: https://www.gstatic.com/generate_204
+  url: http://www.gstatic.com/generate_204
   interval: 180
   lazy: true
   include-all: true
 - name: 🇭🇰 香港节点
   type: url-test
-  url: https://www.gstatic.com/generate_204
+  url: http://www.gstatic.com/generate_204
   interval: 300
   tolerance: 50
   lazy: true
@@ -89,7 +89,7 @@ proxy-groups:
   include-all: true
 - name: 🇯🇵 日本节点
   type: url-test
-  url: https://www.gstatic.com/generate_204
+  url: http://www.gstatic.com/generate_204
   interval: 300
   tolerance: 50
   lazy: true
@@ -97,7 +97,7 @@ proxy-groups:
   include-all: true
 - name: 🇰🇷 韩国节点
   type: url-test
-  url: https://www.gstatic.com/generate_204
+  url: http://www.gstatic.com/generate_204
   interval: 300
   tolerance: 50
   lazy: true
@@ -105,7 +105,7 @@ proxy-groups:
   include-all: true
 - name: 🇸🇬 新加坡节点
   type: url-test
-  url: https://www.gstatic.com/generate_204
+  url: http://www.gstatic.com/generate_204
   interval: 300
   tolerance: 50
   lazy: true
@@ -113,7 +113,7 @@ proxy-groups:
   include-all: true
 - name: 🇺🇸 美国节点
   type: url-test
-  url: https://www.gstatic.com/generate_204
+  url: http://www.gstatic.com/generate_204
   interval: 300
   tolerance: 50
   lazy: true
@@ -121,7 +121,7 @@ proxy-groups:
   include-all: true
 - name: 🇨🇦 加拿大节点
   type: url-test
-  url: https://www.gstatic.com/generate_204
+  url: http://www.gstatic.com/generate_204
   interval: 300
   tolerance: 50
   lazy: true
@@ -129,7 +129,7 @@ proxy-groups:
   include-all: true
 - name: 🤖 AI服务
   type: fallback
-  url: https://www.gstatic.com/generate_204
+  url: http://www.gstatic.com/generate_204
   interval: 300
   lazy: true
   proxies:
@@ -312,25 +312,48 @@ rule-providers:
     path: ./ruleset/NetEaseMusic.yaml
     interval: 86400
 rules:
+- DOMAIN-SUFFIX,play.googleapis.com,🚀 节点选择
+- DOMAIN-SUFFIX,play-fe.googleapis.com,🚀 节点选择
+- DOMAIN-SUFFIX,play-lh.googleusercontent.com,🚀 节点选择
+- DOMAIN-SUFFIX,dl.google.com,🚀 节点选择
+- DOMAIN-SUFFIX,services.googleapis.cn,🚀 节点选择
+- DOMAIN-SUFFIX,play.google.com,🚀 节点选择
+- DOMAIN-SUFFIX,android.clients.google.com,🚀 节点选择
+- DOMAIN-SUFFIX,gvt0.com,🚀 节点选择
+- DOMAIN-SUFFIX,gvt1.com,🚀 节点选择
+- DOMAIN-SUFFIX,gvt2.com,🚀 节点选择
+- DOMAIN-SUFFIX,gvt3.com,🚀 节点选择
+- DOMAIN-SUFFIX,dl-ssl.google.com,🚀 节点选择
+- DOMAIN-SUFFIX,storage.googleapis.com,🚀 节点选择
+- DOMAIN-SUFFIX,android.apis.google.com,🚀 节点选择
+- DOMAIN-KEYWORD,mtalk,🚀 节点选择
 - DOMAIN-SUFFIX,pages.dev,DIRECT
 - DOMAIN-SUFFIX,syf825.kz.ci,DIRECT
 - DOMAIN-SUFFIX,syf825.pvf.cc,DIRECT
 - DOMAIN-SUFFIX,syf825.xyz.ci,DIRECT
 - DOMAIN-SUFFIX,e.kuaishou.com,DIRECT
+- IP-CIDR,0.0.0.0/8,DIRECT,no-resolve
+- IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+- IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+- IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+- IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+- IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+- IP-CIDR,198.18.0.0/15,DIRECT,no-resolve
+- IP-CIDR,224.0.0.0/4,DIRECT,no-resolve
+- IP-CIDR,240.0.0.0/4,DIRECT,no-resolve
+- IP-CIDR6,::1/128,DIRECT,no-resolve
+- IP-CIDR6,fe80::/10,DIRECT,no-resolve
+- IP-CIDR6,fc00::/7,DIRECT,no-resolve
+- IP-CIDR6,ff00::/8,DIRECT,no-resolve
+- DOMAIN-SUFFIX,lan,DIRECT
+- DOMAIN-SUFFIX,local,DIRECT
+- DOMAIN-SUFFIX,home.arpa,DIRECT
 - DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,⛔ 广告拦截
 - DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,⛔ 广告拦截
 - DOMAIN-SUFFIX,pangolin.snssdk.com,⛔ 广告拦截
 - DOMAIN-SUFFIX,sigmob.cn,⛔ 广告拦截
 - DOMAIN,sdk.e.qq.com,⛔ 广告拦截
 - RULE-SET,Advertising,⛔ 广告拦截
-- IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
-- IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
-- IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
-- IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
-- IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
-- DOMAIN-SUFFIX,lan,DIRECT
-- DOMAIN-SUFFIX,local,DIRECT
-- DOMAIN-SUFFIX,home.arpa,DIRECT
 - DOMAIN,docker.1panel.live,DIRECT
 - DOMAIN,registry-1.docker.io,🇺🇸 美国节点
 - DOMAIN,auth.docker.io,🇺🇸 美国节点
@@ -361,21 +384,9 @@ rules:
 - DOMAIN-SUFFIX,agnes-ai.space,🤖 AI服务
 - DOMAIN,youtubei.googleapis.com,🎬 AI视频
 - DOMAIN-SUFFIX,youtube.googleapis.com,🎬 AI视频
-- DOMAIN-SUFFIX,play.google.com,🔍 Google
-- DOMAIN-SUFFIX,android.clients.google.com,🔍 Google
-- DOMAIN-SUFFIX,play.googleapis.com,🔍 Google
-- DOMAIN-SUFFIX,play-fe.googleapis.com,🔍 Google
-- DOMAIN-SUFFIX,gvt1.com,🔍 Google
-- DOMAIN-SUFFIX,gvt2.com,🔍 Google
-- DOMAIN-SUFFIX,dl.google.com,🔍 Google
-- DOMAIN-SUFFIX,storage.googleapis.com,🔍 Google
 - DOMAIN-SUFFIX,googleusercontent.com,🔍 Google
 - DOMAIN-SUFFIX,ggpht.com,🔍 Google
-- DOMAIN-SUFFIX,gvt3.com,🔍 Google
 - DOMAIN-SUFFIX,gstatic.com,🔍 Google
-- DOMAIN-SUFFIX,dl-ssl.google.com,🔍 Google
-- DOMAIN-SUFFIX,android.apis.google.com,🔍 Google
-- DOMAIN-KEYWORD,mtalk,🔍 Google
 - DOMAIN-SUFFIX,googlevideo.com,📺 YouTube
 - DOMAIN-SUFFIX,auroraoss.com,🛒 GooglePlay
 - RULE-SET,Google,🔍 Google
