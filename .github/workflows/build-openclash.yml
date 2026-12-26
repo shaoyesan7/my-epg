@@ -20,7 +20,7 @@ jobs:
       - name: Fetch subscription
         env:
           SUB_URL: ${{ secrets.SUB_URL }}
-        run: curl -fsSL --retry 3 "$SUB_URL" -o sub-raw.yaml
+        run: curl -fsSL -A "clash" --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 15 "$SUB_URL" -o sub-raw.yaml
       - name: Generate config
         run: python3 openclash-gen/gen.py sub-raw.yaml
       - name: Publish to secret gist
