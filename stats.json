@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-27 10:18:34 +0800",
+  "generated_at": "2026-12-27 17:13:39 +0800",
   "window": [
     "2026-12-21",
     "2027-01-03"
   ],
-  "channels": 1171,
-  "programmes": 225658,
+  "channels": 1183,
+  "programmes": 268523,
   "date_range": [
     "20261221",
     "20270102"
@@ -26,11 +26,11 @@
     "20270102"
   ],
   "sources": {
-    "zsdc": "channels=124 added_programmes=37866",
-    "kuke31": "FAILED: HTTP Error 503: Backend.max_conn reached",
-    "plsy1": "channels=164 added_programmes=36775",
-    "112114": "channels=523 added_programmes=11914",
-    "epgpw": "appended_programmes=9794",
-    "sxhz": "appended_programmes=3391 new_channels=513"
+    "zsdc": "channels=124 added_programmes=38208",
+    "kuke31": "channels=510 added_programmes=112586",
+    "plsy1": "channels=164 added_programmes=25506",
+    "112114": "channels=523 added_programmes=10129",
+    "epgpw": "appended_programmes=10262",
+    "sxhz": "appended_programmes=4839 new_channels=271"
   }
 }
