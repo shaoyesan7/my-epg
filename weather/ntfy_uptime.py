@@ -40,7 +40,7 @@ SERVICES = [
      "https://ubuod4k1-node-js-danmu-api.apps-1.websson.cloud"),
     ("弹幕备用线Prisma",
      "https://wz6fjdjxuuzsgzgf2w677p70.nrt.prisma.build"),
-    ("FreshRSS", "https://freshrss-ilo1o1h1-shaoyesan7.cloady.io"),
+    ("FreshRSS", "https://docker-compose-yml-l5e8kes9-shaoyesan7.cloady.cc"),
 ]
 
 
