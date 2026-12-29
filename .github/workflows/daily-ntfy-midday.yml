@@ -1,8 +1,6 @@
 name: Midday ntfy Push
 
 on:
-  schedule:
-    - cron: "30 4 * * *"
   workflow_dispatch:
 
 jobs:
