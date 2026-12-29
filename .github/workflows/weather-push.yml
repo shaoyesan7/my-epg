@@ -1,8 +1,6 @@
 name: Daily Weather Push
 
 on:
-  schedule:
-    - cron: '30 23 * * *'
   workflow_dispatch:
 
 permissions:
